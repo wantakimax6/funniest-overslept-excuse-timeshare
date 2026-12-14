@@ -25,6 +25,10 @@ def validate(line: str) -> str:
         raise TypeError("entry must be text")
     if "\n" in line or "\r" in line:
         raise ValueError("entry must be a single line")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in line):
+        raise ValueError("entry must not contain control characters")
+    if "\t" in line or "  " in line:
+        raise ValueError("entry must use single spaces between words")
     if line != line.strip():
         raise ValueError("entry must not carry leading or trailing space")
     if not line:
@@ -36,6 +40,14 @@ def validate(line: str) -> str:
     for anchor in ("pillow", "timeshare pitch", "extra hours"):
         if anchor not in line:
             raise ValueError(f"entry lost its anchor detail: {anchor!r}")
+    # A complete excuse reads as one finished sentence: capitalised
+    # opening, terminal full stop, and no stray markup characters.
+    if not line[0].isupper():
+        raise ValueError("entry must open with a capital letter")
+    if not line.endswith("."):
+        raise ValueError("entry must end with a full stop")
+    if any(ch in line for ch in "<>`*_#"):
+        raise ValueError("entry must be plain text, not markup")
     return line
 
 
